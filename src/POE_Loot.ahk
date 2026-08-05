@@ -3,95 +3,110 @@
 #Persistent
 #MaxThreadsPerHotkey 2
 
-; ===================================================================
-; POE Auto Loot — 仅保留自动捡装功能
-; A: 捡一个 | Ctrl+A: 按住连捡
-; ===================================================================
+SetDefaultMouseSpeed, 0
+SetBatchLines, -1
 
-global lootColor := "0x790062"
-global lootDelay := 400
+global lootColor
+global loot_dalay
+global isRunning := True
 
-; ---------- 加载设置 ----------
 ReadSettings()
 
-; ---------- 热键 ----------
-~a::
-    found := LootSmallRegion()
-    if (!found)
-        LootBigRegion()
+; ═══════════════════════════════════════════
+; 热键
+; ═══════════════════════════════════════════
+F8::
+    if (isRunning) {
+        isRunning := False
+        MsgBox, , POE AutoLoot, 已关闭
+    }
+    else {
+        isRunning := True
+        MsgBox, , POE AutoLoot, 已开启
+    }
     return
 
-~^a::LootAll()
+~a::
+    if (!isRunning) {
+        return
+    }
+    if (!LootSmallRegion()) {
+        LootBigRegion()
+    }
+    return
 
-; ===================================================================
-; 捡装核心
-; ===================================================================
+~^a::
+    if (!isRunning) {
+        return
+    }
+    LootAll()
+    return
 
+; ═══════════════════════════════════════════
+; 捡装核心 — 优化版
+; ═══════════════════════════════════════════
 LootSmallRegion() {
-    ; 屏幕中央区域 (650,300 -> 950,500)
     PixelSearch, Px, Py, 650, 300, 950, 500, lootColor, 5, Fast
-    if (ErrorLevel)
+    if (ErrorLevel) {
         return False
-    ClickX := Px + 50
-    ClickY := Py + 20
-    Click, %ClickX%, %ClickY%
+    }
+    Px := Px + 50
+    Py := Py + 20
+    Click %Px%, %Py%
     return True
 }
 
 LootBigRegion() {
-    ; 全屏幕区域
-    PixelSearch, Px, Py, 100, 100, A_ScreenWidth-10, A_ScreenHeight-150, lootColor, 5, Fast
-    if (ErrorLevel)
+    PixelSearch, Px, Py, 100, 100, A_ScreenWidth - 10, A_ScreenHeight - 150, lootColor, 5, Fast
+    if (ErrorLevel) {
         return False
-    ClickX := Px + 50
-    ClickY := Py + 20
-    Click, %ClickX%, %ClickY%
+    }
+    Px := Px + 50
+    Py := Py + 20
+    Click %Px%, %Py%
     return True
 }
 
 LootAll() {
-    while GetKeyState("LControl", "P") && GetKeyState("a", "P") {
-        found := LootSmallRegion()
-        if (!found)
+    while (GetKeyState("LControl", "P") && GetKeyState("a", "P")) {
+        if (!isRunning) {
             break
-        Sleep, % lootDelay
+        }
+        if (!LootSmallRegion()) {
+            break
+        }
+        Sleep 100
     }
 
-    while GetKeyState("LControl", "P") && GetKeyState("a", "P") {
+    while (GetKeyState("LControl", "P") && GetKeyState("a", "P")) {
+        if (!isRunning) {
+            break
+        }
         LootBigRegion()
-        Sleep, 1200
-        while GetKeyState("LControl", "P") && GetKeyState("a", "P") {
-            found := LootSmallRegion()
-            if (!found)
+        Sleep 300
+        while (GetKeyState("LControl", "P") && GetKeyState("a", "P")) {
+            if (!isRunning) {
                 break
-            Sleep, % lootDelay
+            }
+            if (!LootSmallRegion()) {
+                break
+            }
+            Sleep 100
         }
     }
 }
 
-; ===================================================================
-; 设置
-; ===================================================================
-
+; ═══════════════════════════════════════════
+; 设置读写
+; ═══════════════════════════════════════════
 ReadSettings() {
-    settingsPath := A_ScriptDir . "\settings.ini"
-    if FileExist(settingsPath) {
-        IniRead, c, %settingsPath%, Loot, color
-        if (c != "ERROR")
-            lootColor := c
-        IniRead, d, %settingsPath%, Loot, delay
-        if (d != "ERROR")
-            lootDelay := d
+    IniRead, c, settings.ini, settings, lootColor, 0x790062
+    if (c != "ERROR") {
+        lootColor := c
     }
+    IniRead, d, settings.ini, settings, loot_dalay, 100
+    if (d != "ERROR") {
+        loot_dalay := d
+    }
+    return
 }
-
-SaveSettings() {
-    settingsPath := A_ScriptDir . "\settings.ini"
-    IniWrite, %lootColor%, %settingsPath%, Loot, color
-    IniWrite, %lootDelay%, %settingsPath%, Loot, delay
-}
-
-; 按 Delete 保存当前设置并退出
-Delete::
-    SaveSettings()
-    ExitApp
