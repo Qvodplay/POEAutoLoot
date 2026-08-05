@@ -16,7 +16,8 @@ ReadSettings()
 
 ; ---------- 热键 ----------
 ~a::
-    if !LootSmallRegion()
+    found := LootSmallRegion()
+    if (!found)
         LootBigRegion()
     return
 
@@ -29,35 +30,35 @@ ReadSettings()
 LootSmallRegion() {
     ; 屏幕中央区域 (650,300 -> 950,500)
     PixelSearch, Px, Py, 650, 300, 950, 500, lootColor, 5, Fast
-    if ErrorLevel
+    if (ErrorLevel)
         return False
-    Click % Px + 50, % Py + 20
+    Click, % Px+50, % Py+20
     return True
 }
 
 LootBigRegion() {
     ; 全屏幕区域
-    PixelSearch, Px, Py, 100, 100, A_ScreenWidth - 10, A_ScreenHeight - 150, lootColor, 5, Fast
-    if ErrorLevel
+    PixelSearch, Px, Py, 100, 100, A_ScreenWidth-10, A_ScreenHeight-150, lootColor, 5, Fast
+    if (ErrorLevel)
         return False
-    Click % Px + 50, % Py + 20
+    Click, % Px+50, % Py+20
     return True
 }
 
 LootAll() {
-    ; 按住阶段: 快速捡取屏幕中央
-    while (GetKeyState("LControl", "P") && GetKeyState("a", "P")) {
-        if !LootSmallRegion()
+    while GetKeyState("LControl", "P") && GetKeyState("a", "P") {
+        found := LootSmallRegion()
+        if (!found)
             break
         Sleep, % lootDelay
     }
 
-    ; 松开后: 全图捡一次 → 再回到中央
-    while (GetKeyState("LControl", "P") && GetKeyState("a", "P")) {
+    while GetKeyState("LControl", "P") && GetKeyState("a", "P") {
         LootBigRegion()
         Sleep, 1200
-        while (GetKeyState("LControl", "P") && GetKeyState("a", "P")) {
-            if !LootSmallRegion()
+        while GetKeyState("LControl", "P") && GetKeyState("a", "P") {
+            found := LootSmallRegion()
+            if (!found)
                 break
             Sleep, % lootDelay
         }
