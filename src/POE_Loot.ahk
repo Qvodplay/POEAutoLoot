@@ -32,7 +32,9 @@ LootSmallRegion() {
     PixelSearch, Px, Py, 650, 300, 950, 500, lootColor, 5, Fast
     if (ErrorLevel)
         return False
-    Click, % Px+50, % Py+20
+    ClickX := Px + 50
+    ClickY := Py + 20
+    Click, %ClickX%, %ClickY%
     return True
 }
 
@@ -41,7 +43,9 @@ LootBigRegion() {
     PixelSearch, Px, Py, 100, 100, A_ScreenWidth-10, A_ScreenHeight-150, lootColor, 5, Fast
     if (ErrorLevel)
         return False
-    Click, % Px+50, % Py+20
+    ClickX := Px + 50
+    ClickY := Py + 20
+    Click, %ClickX%, %ClickY%
     return True
 }
 
