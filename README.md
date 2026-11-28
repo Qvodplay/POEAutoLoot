@@ -2,6 +2,8 @@
 
 本项目是一个基于 **AutoHotkey (AHK v1)** 编写的《流放之路》（Path of Exile 1/2）自动拾取控制台。通过屏幕像素颜色识别，实现智能、快速、防冲突的物品拾取。
 
+<img width="445" height="558" alt="image" src="https://github.com/user-attachments/assets/dc61267a-07f8-43ba-be34-ae3e87d1b5a1" />
+
 ## 🌟 核心功能
 
 1. **多分辨率自适应**：基于比例（0-100%）设置，无论游戏是 1080p、2K 还是 4K，都能自动缩放匹配拾取范围。
